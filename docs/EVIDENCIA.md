@@ -1,6 +1,9 @@
 # Evidencia de pruebas y ejecución
 
 ## ✅ Pruebas unitarias ejecutadas
+
+![Resultado de mvn test](evidencia-tests.png)
+
 ```
 mvn clean test
 ...
