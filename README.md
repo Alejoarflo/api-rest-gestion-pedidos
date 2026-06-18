@@ -137,12 +137,17 @@ el pedido ni se descuenta el stock.
 ```bash
 mvn test
 ```
-Cobertura: `target/site/jacoco/index.html`
+**32 tests** (JUnit 5 + Mockito, patrón AAA) · Cobertura **93 % líneas** → `target/site/jacoco/index.html`.
+Detalle y evidencias en [`docs/EVIDENCIA.md`](docs/EVIDENCIA.md).
 
-`PedidoServiceImplTest` (JUnit 5 + Mockito, patrón AAA):
+Los 3 tests obligatorios (en `PedidoServiceImplTest`):
 - `crearPedido_cuandoDatosSonValidos_retornaPedidoCreado()` — happy path.
 - `crearPedido_cuandoStockEsInsuficiente_lanzaStockInsuficienteException()` — error path.
 - `buscarPedido_cuandoNoExiste_lanzaPedidoNotFoundException()` — error path.
+
+## 📮 Postman
+Colección lista para importar: [`postman/API-Gestion-Pedidos.postman_collection.json`](postman/API-Gestion-Pedidos.postman_collection.json)
+(11 requests: crear/listar productos, clientes, pedidos y los casos de error 409/404/400).
 
 ## 🧩 Patrón Builder
 Aplicado con Lombok `@Builder` en `BaseResponse`, entidades y DTOs. Ejemplo:

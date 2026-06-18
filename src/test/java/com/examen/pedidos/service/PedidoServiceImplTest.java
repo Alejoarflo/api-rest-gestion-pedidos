@@ -6,7 +6,9 @@ import com.examen.pedidos.dto.response.PedidoResponse;
 import com.examen.pedidos.entity.Cliente;
 import com.examen.pedidos.entity.Pedido;
 import com.examen.pedidos.entity.Producto;
+import com.examen.pedidos.exception.ClienteNotFoundException;
 import com.examen.pedidos.exception.PedidoNotFoundException;
+import com.examen.pedidos.exception.ProductoNotFoundException;
 import com.examen.pedidos.exception.StockInsuficienteException;
 import com.examen.pedidos.mapper.PedidoMapper;
 import com.examen.pedidos.repository.ClienteRepository;
@@ -139,5 +141,83 @@ class PedidoServiceImplTest {
                 .hasMessageContaining("999");
 
         verify(pedidoMapper, never()).toResponse(any());
+    }
+
+    @Test
+    @DisplayName("crearPedido: cuando el cliente no existe lanza ClienteNotFoundException")
+    void crearPedido_cuandoClienteNoExiste_lanzaClienteNotFoundException() {
+        // Arrange
+        PedidoRequest request = PedidoRequest.builder()
+                .clienteId(1L)
+                .items(List.of(ItemPedidoRequest.builder().productoId(1L).cantidad(1).build()))
+                .build();
+        when(clienteRepository.findById(1L)).thenReturn(Optional.empty());
+
+        // Act + Assert
+        assertThatThrownBy(() -> pedidoService.crear(request))
+                .isInstanceOf(ClienteNotFoundException.class);
+        verify(pedidoRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("crearPedido: cuando un producto no existe lanza ProductoNotFoundException")
+    void crearPedido_cuandoProductoNoExiste_lanzaProductoNotFoundException() {
+        // Arrange
+        PedidoRequest request = PedidoRequest.builder()
+                .clienteId(1L)
+                .items(List.of(ItemPedidoRequest.builder().productoId(7L).cantidad(1).build()))
+                .build();
+        when(clienteRepository.findById(1L)).thenReturn(Optional.of(clienteValido()));
+        when(productoRepository.findById(7L)).thenReturn(Optional.empty());
+
+        // Act + Assert
+        assertThatThrownBy(() -> pedidoService.crear(request))
+                .isInstanceOf(ProductoNotFoundException.class);
+        verify(pedidoRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("crearPedido: cuando la cantidad es cero lanza IllegalArgumentException")
+    void crearPedido_cuandoCantidadCero_lanzaIllegalArgument() {
+        // Arrange
+        PedidoRequest request = PedidoRequest.builder()
+                .clienteId(1L)
+                .items(List.of(ItemPedidoRequest.builder().productoId(1L).cantidad(0).build()))
+                .build();
+        when(clienteRepository.findById(1L)).thenReturn(Optional.of(clienteValido()));
+
+        // Act + Assert
+        assertThatThrownBy(() -> pedidoService.crear(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("mayor a cero");
+        verify(pedidoRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("listarPorCliente: cuando el cliente existe retorna sus pedidos")
+    void listarPorCliente_cuandoClienteExiste_retornaPedidos() {
+        // Arrange
+        when(clienteRepository.existsById(1L)).thenReturn(true);
+        when(pedidoRepository.findByClienteId(1L)).thenReturn(List.of(new Pedido(), new Pedido()));
+        when(pedidoMapper.toResponse(any(Pedido.class)))
+                .thenReturn(PedidoResponse.builder().build());
+
+        // Act
+        List<PedidoResponse> res = pedidoService.listarPorCliente(1L);
+
+        // Assert
+        assertThat(res).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("listarPorCliente: cuando el cliente no existe lanza ClienteNotFoundException")
+    void listarPorCliente_cuandoClienteNoExiste_lanzaExcepcion() {
+        // Arrange
+        when(clienteRepository.existsById(99L)).thenReturn(false);
+
+        // Act + Assert
+        assertThatThrownBy(() -> pedidoService.listarPorCliente(99L))
+                .isInstanceOf(ClienteNotFoundException.class);
+        verify(pedidoRepository, never()).findByClienteId(anyLong());
     }
 }

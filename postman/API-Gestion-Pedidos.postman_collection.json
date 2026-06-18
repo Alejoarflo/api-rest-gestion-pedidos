@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "API Gestion de Pedidos - Examen Modulo 4",
+    "description": "Coleccion para probar la API REST de Gestion de Pedidos (Spring Boot 3, JPA, SOLID, Builder). Variable {{baseUrl}} = http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "1. Crear producto - Teclado",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/productos", "host": ["{{baseUrl}}"], "path": ["api","productos"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Teclado mecanico\",\n  \"descripcion\": \"Teclado RGB\",\n  \"precio\": 150.00,\n  \"stock\": 20\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Crear producto - Mouse",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/productos", "host": ["{{baseUrl}}"], "path": ["api","productos"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Mouse gamer\",\n  \"descripcion\": \"Mouse optico\",\n  \"precio\": 80.00,\n  \"stock\": 5\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Listar productos",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/productos", "host": ["{{baseUrl}}"], "path": ["api","productos"] }
+      }
+    },
+    {
+      "name": "4. Crear cliente",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/clientes", "host": ["{{baseUrl}}"], "path": ["api","clientes"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"dni\": \"12345678\",\n  \"correo\": \"juan.perez@gmail.com\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Buscar cliente por ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/clientes/1", "host": ["{{baseUrl}}"], "path": ["api","clientes","1"] }
+      }
+    },
+    {
+      "name": "6. Crear pedido",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/pedidos", "host": ["{{baseUrl}}"], "path": ["api","pedidos"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteId\": 1,\n  \"items\": [\n    { \"productoId\": 1, \"cantidad\": 2 },\n    { \"productoId\": 2, \"cantidad\": 1 }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Buscar pedido por ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/pedidos/1", "host": ["{{baseUrl}}"], "path": ["api","pedidos","1"] }
+      }
+    },
+    {
+      "name": "8. Listar pedidos por cliente",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/pedidos/cliente/1", "host": ["{{baseUrl}}"], "path": ["api","pedidos","cliente","1"] }
+      }
+    },
+    {
+      "name": "9. ERROR - Stock insuficiente (409)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/pedidos", "host": ["{{baseUrl}}"], "path": ["api","pedidos"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteId\": 1,\n  \"items\": [\n    { \"productoId\": 2, \"cantidad\": 99 }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "10. ERROR - Pedido inexistente (404)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/pedidos/999", "host": ["{{baseUrl}}"], "path": ["api","pedidos","999"] }
+      }
+    },
+    {
+      "name": "11. ERROR - Validacion cliente (400)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "url": { "raw": "{{baseUrl}}/api/clientes", "host": ["{{baseUrl}}"], "path": ["api","clientes"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Lopez\",\n  \"correo\": \"correo-invalido\"\n}"
+        }
+      }
+    }
+  ]
+}
